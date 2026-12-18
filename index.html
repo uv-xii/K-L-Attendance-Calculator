@@ -137,6 +137,30 @@
     body.light .warn-bd{border-color:rgba(196,125,0,0.5)!important;}
     body.light .dng-bd{border-color:rgba(214,48,80,0.5)!important;}
 
+    /* ── SUBSCRIBE TO EARN BADGE ── */
+    .sub-earn{
+      display:inline-flex;align-items:center;gap:7px;
+      padding:6px 15px;border-radius:100px;text-decoration:none;
+      font-family:'Syne',sans-serif;font-size:12px;font-weight:800;
+      letter-spacing:0.04em;text-transform:uppercase;white-space:nowrap;
+      color:#000;
+      -webkit-text-stroke:1px #3b9cff;
+      text-shadow:0 0 6px #3b9cff,0 0 14px rgba(59,156,255,0.9),0 0 26px rgba(59,156,255,0.6);
+      background:rgba(59,156,255,0.08);
+      border:1.5px solid #3b9cff;
+      box-shadow:0 0 12px rgba(59,156,255,0.55),inset 0 0 10px rgba(59,156,255,0.25);
+      animation:earnGlow 2.2s ease-in-out infinite alternate;
+      transition:transform 0.2s;
+    }
+    .sub-earn:hover{transform:translateY(-2px) scale(1.04);}
+    .sub-earn svg{flex-shrink:0;filter:drop-shadow(0 0 5px #3b9cff);}
+    @keyframes earnGlow{
+      from{box-shadow:0 0 8px rgba(59,156,255,0.4),inset 0 0 8px rgba(59,156,255,0.2);}
+      to{box-shadow:0 0 20px rgba(59,156,255,0.85),inset 0 0 14px rgba(59,156,255,0.4);}
+    }
+    nav{flex-wrap:wrap;gap:10px;}
+    @media(max-width:520px){.sub-earn{font-size:10px;padding:5px 11px;}}
+
     /* ── THEME TOGGLE ── */
     .theme-toggle{
       display:inline-flex;align-items:center;gap:7px;
@@ -770,7 +794,11 @@
 
     <nav>
       <div class="logo">KL Attendance</div>
-      <div style="display:flex;align-items:center;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <a class="sub-earn" href="https://youtube.com/@auralox-xii?si=oJBqw6vtIoD7cwNb" target="_blank" rel="noopener" title="Subscribe on YouTube">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#3b9cff"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>
+          Subscribe to earn
+        </a>
         <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
           <span class="toggle-icon" id="themeIcon">🌙</span>
           <span id="themeLabel">Light</span>
@@ -1026,6 +1054,10 @@
               <option value="other">💬 Other</option>
             </select>
           </div>
+        </div>
+        <div class="fb-grp" style="margin-top:12px;">
+          <label class="fb-lbl">Your Email <span style="text-transform:none;letter-spacing:0;font-weight:500;">(so I can reply)</span></label>
+          <input class="fb-inp" type="email" id="fbEmail" placeholder="e.g. you@gmail.com" autocomplete="email">
         </div>
         <div class="fb-grp" style="margin-top:12px;">
           <label class="fb-lbl">Message</label>
@@ -2012,8 +2044,10 @@
       const name = document.getElementById('fbName').value.trim();
       const type = document.getElementById('fbType').value;
       const msg  = document.getElementById('fbMsg').value.trim();
+      const email = document.getElementById('fbEmail').value.trim();
       const btn  = document.querySelector('.btn-fb');
 
+      if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Please enter a valid email so I can reply.'); return; }
       if(!msg){ toast('Please write a message first.'); return; }
 
       btn.disabled = true;
@@ -2022,8 +2056,9 @@
       const data = {
         access_key: '5866276b-6609-4a33-879c-c2c6b1a8031b',
         name:       name || 'Anonymous',
+        email:      email,
         subject:    '[KL Attendance] ' + type + ' from ' + (name || 'Anonymous'),
-        message:    'Type: ' + type + '\n\n' + msg,
+        message:    'Type: ' + type + '\nEmail: ' + email + '\n\n' + msg,
       };
 
       fetch('https://api.web3forms.com/submit', {
@@ -2036,6 +2071,7 @@
         if(res.success){
           document.getElementById('fbSuccess').classList.add('show');
           document.getElementById('fbName').value = '';
+          document.getElementById('fbEmail').value = '';
           document.getElementById('fbMsg').value = '';
           btn.disabled = false;
           btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1 7l5 5 7-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Send Feedback';
@@ -2046,7 +2082,7 @@
       })
       .catch(err => {
         console.error('Web3Forms error:', err);
-        toast('Failed to send. Please try again.');
+        toast('Failed: ' + (err && err.message ? err.message : 'please try again'));
         btn.disabled = false;
         btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1 7l5 5 7-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Send Feedback';
       });
